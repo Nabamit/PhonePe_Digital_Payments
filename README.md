@@ -1,136 +1,181 @@
 # PhonePe Digital Payments Analysis
 
-**Module:** Python (pandas, plotly, optional SQL + Streamlit)  **Dataset:** [PhonePe Pulse](https://github.com/PhonePe/pulse), official aggregates (CDLA-Permissive-2.0), **2018 Q1 – 2026 Q2**, 36 states/UTs, ~780 districts  **Column profile:** [DATA_PROFILE.md](DATA_PROFILE.md)
+This project studies digital payments in India from 2018 to 2026, with free data from the payment app PhonePe. It starts with raw data, cleans it, analyses it with Python and SQL, and answers six simple questions with maps, charts and an interactive dashboard.
 
----
+**Tools:** Python, pandas, NumPy, matplotlib, Plotly, SciPy, SQL (SQLite), Streamlit, HTML and JavaScript, Kaggle Notebooks
 
-## 1. Project description
+**Live dashboard:** [Open the interactive dashboard](https://nabamit.github.io/PhonePe_Digital_Payments/Dashboard/dashboard.html)
 
-**Business context.** PhonePe is one of India's largest UPI apps. Its strategy team wants to understand how digital payments have grown, where (states and districts) the value is concentrated, how usage is shifting between person-to-person (P2P) and merchant payments, and where merchant acceptance lags user adoption. That tells it where to focus merchant onboarding and marketing.
+## Main results
 
-**Objective.** Extract and transform PhonePe Pulse JSON into tidy tables, analyse growth and geography, and deliver an interactive geo-dashboard (plotly / Streamlit) with insights.
+1 lakh crore = 1 trillion rupees.
 
-**Stakeholders.** Strategy, merchant-acquisition and regional marketing teams.
+- **Very fast growth.** Payments grew from **₹1.6 lakh crore in 2018** to **₹155.4 lakh crore in 2025**, or 91.8% each year. Growth is now slower: 19.8% in 2025.
+- **Shops lead.** Payments to shops went from **49% to 62%** of all payments. The average payment fell from ₹1,827 (2020) to ₹1,209 (2025).
+- **A few places dominate.** Five states have **52.7%** of the value. Bengaluru Urban alone has 5.1%.
+- **The North-East grows fastest.** The middle state there grew **29.2%** in 2025, against 18.7% in the rest of India.
+- **Shops are missing in some places.** Ladakh has **94 users for each shop**. India has 14.
 
-**Key questions**
-1. How fast have transaction value and count grown? What is the CAGR?
-2. How has the mix shifted between P2P, Retail (merchant) and Utility payments?
-3. Which states and districts dominate? Which are growing fastest?
-4. How does average transaction value (ATV) differ by state, and how is it trending?
-5. Where are users high but merchants low (onboarding opportunity)?
-6. What was the COVID-19 effect, and is there quarterly seasonality?
+![Dashboard with number cards, a map of India and charts](images/dashboard.png)
 
-## 2. Dataset
+## Questions
 
-The raw source is ~11,000 JSON files. [`scripts/flatten_pulse.py`](scripts/flatten_pulse.py) converts them into 9 CSVs. Re-run it to refresh:
+1. How fast did payments grow?
+2. How did the mix of payment types change?
+3. Which states and districts lead, and which grow fastest?
+4. How does the average payment differ by state, and how does it change?
+5. Where are there many users but few shops (merchants)?
+6. What happened during COVID-19, and is there a season in the data?
 
-```bash
-git clone --depth 1 https://github.com/PhonePe/pulse.git
-python scripts/flatten_pulse.py pulse/data data
+## File structure
+
+```
+PhonePe_Digital_Payments/
+├── README.md                                Main page (you are here)
+├── Raw_Data/
+│   └── raw_data.md                          Links to the nine raw files and what they contain
+├── Clean_Data/
+│   ├── clean_data.md                        What the clean files contain
+│   ├── phonepe_data_cleaning.ipynb          Cleaning notebook
+│   ├── phonepe_state_quarter_clean.csv      States, quarter by quarter
+│   ├── phonepe_payment_type_clean.csv       Payment types, by state and quarter
+│   └── phonepe_district_quarter_clean.csv   Districts, quarter by quarter
+├── Analysis/
+│   ├── analyze_data.md                      Tests used and what they showed
+│   └── phonepe_data_analysis.ipynb          Analysis notebook
+├── SQL/
+│   ├── 01_create_tables.sql                 Makes the tables
+│   ├── 02_analysis_queries.sql              Answers the questions with SQL
+│   ├── run_sql.py                           Runs both SQL files on the clean data
+│   └── sql_results.md                       Answers from SQL
+├── Dashboard/
+│   ├── dashboard.md                         What is in this folder and how to open it
+│   ├── phonepe_analysis.ipynb               Full story: explanations, data checks and charts
+│   ├── dashboard.html                       Interactive dashboard with slicers
+│   ├── dashboard.js                         Code of the dashboard
+│   ├── dashboard_data.js                    Numbers used by the dashboard
+│   ├── india_states.geojson                 State shapes for the maps
+│   └── outputs/                             Every chart as PNG and HTML
+├── App/
+│   ├── app.py                               Small Streamlit app
+│   └── requirements.txt                     Tools needed for the app
+├── Report/
+│   └── phonepe_report.pdf                   Full report
+├── images/                                  Charts used on this page
+├── .streamlit/config.toml                  Colour of the Streamlit app
+└── LICENSE                                  Licence of the code
 ```
 
-| File | Rows | Grain | Columns |
-|---|---|---|---|
-| `aggregated_transaction.csv` | 3,671 | state × quarter × type | `state, year, quarter, transaction_type` (P2P / Retail / Utility), `count` |
-| `aggregated_user.csv` | 1,224 | state × quarter | `registered_count` |
-| `aggregated_merchant.csv` | 1,178 | state × quarter | `registered_count` |
-| `map_transaction.csv` | 26,616 | district × quarter | `district, count, amount` (₹) |
-| `map_user.csv` | 26,622 | district × quarter | `registered_count` |
-| `map_merchant.csv` | 24,737 | district × quarter | `registered_count` |
-| `top_transaction.csv` | 10,200 | top-10 districts per state-quarter | `entity, count` |
-| `top_user.csv` / `top_merchant.csv` | 10,200 / 9,732 | top-10 districts | `entity, registered_count` |
+## Step by step
 
----
+### Step 1. Get the raw data
 
-## 3. Data cleaning
+**Where:** [Raw_Data/raw_data.md](Raw_Data/raw_data.md)
 
-| # | Step | Code idea |
-|---|---|---|
-| 1 | **Extraction** (if building it yourself): walk the folders and `json.load` each file into rows | `for f in Path(...).rglob("*.json")` → dict → `pd.DataFrame` |
-| 2 | Handle schema drift: the current schema **has no `amount` in aggregated/top files** and no app opens or device brands | Take ₹ value from `map_transaction`; drop all-empty columns |
-| 3 | State names are slugs (`andaman-&-nicobar-islands`) | `.str.replace('-', ' ').str.title()` + a mapping to GeoJSON names (e.g. "Delhi" → "NCT of Delhi") |
-| 4 | District names end in " district" | `.str.replace(' district', '').str.title()` |
-| 5 | Build a period | `pd.PeriodIndex(year=df.year, quarter=df.quarter, freq='Q')` |
-| 6 | Partial year | 2026 has only Q1–Q2. Use full years (2018–2025) for YoY and CAGR |
-| 7 | Merchant series starts late for 3 states (2019) | Note it; compare from 2019 |
-| 8 | Duplicates and gaps | `df.duplicated(['state','year','quarter','district']).sum()` and missing-quarter check per state |
-| 9 | Units | `amount` is in ₹ → convert to **₹ lakh crore** (÷ 1e12) for readability |
-| 10 | Derived metrics | `ATV = amount / count`; `users_per_merchant`; YoY % by state |
+The data comes from [PhonePe Pulse](https://github.com/PhonePe/pulse), the free data that PhonePe publishes. It has nine files about payments, users and merchants. It covers 36 states and union territories, 783 districts and 34 quarters.
 
-**Optional SQL layer:** `df.to_sql()` into MySQL/PostgreSQL (`agg_trans`, `map_trans`, `agg_user`…) and run the aggregations in SQL. This is a common bootcamp requirement.
+### Step 2. Clean the data
 
----
+**Where:** [Clean_Data/phonepe_data_cleaning.ipynb](Clean_Data/phonepe_data_cleaning.ipynb) | **Details:** [Clean_Data/clean_data.md](Clean_Data/clean_data.md)
 
-## 4. Exploratory data analysis (EDA)
-
-**Growth**
-- Yearly and quarterly value and count (line, log scale); CAGR 2018–2025; ATV trend
-
-**Mix**
-- Stacked 100% area chart of P2P / Retail / Utility share of transaction count by year
-
-**Geography**
-- **India choropleth** (plotly + state GeoJSON) of value, with a year/quarter slider
-- Top 10 states and districts (bar); district treemap; top-10-district concentration
-- YoY growth by state 2024 → 2025 (diverging bar)
-- ATV by state (where are payments larger?)
-
-**Users vs merchants**
-- Registered users and merchants over time; users per merchant by state (high = under-served merchants)
-
-**Events and seasonality**
-- 2020 Q1–Q3 (COVID lockdown) vs trend; average share of annual value by quarter
-
-**Dashboard (Streamlit)**
-- Sidebar: Year, Quarter, Metric (value/count/users), State
-- Main: KPI tiles, choropleth, top-10 tables, trend chart
-
----
-
-## 5. Testing
-
-**A. Data-validation tests**
-
-| Test | Pass condition |
+| Problem | What was done |
 |---|---|
-| Re-running the flattener gives the same row counts | 3,671 / 26,616 / … |
-| District sum = state total, using counts (`map_transaction` grouped by state vs `aggregated_transaction` summed over types) | **Exactly equal for all 1,224 state-quarters** |
-| No negative counts or amounts | 0 rows |
-| Every state has every quarter from its first appearance | No gaps |
-| GeoJSON state names all match after mapping | 0 unmatched |
+| State and district names with small letters, dashes and extra words | Written normally, so they match the map |
+| Three district names are used in two states | State and district are always used together |
+| Data in many files | Joined into three easy tables |
+| 2026 has only two quarters | Kept, but marked, so yearly growth can skip it |
+| Merchant data starts late in 18 states | Left blank. Zero was not written |
+| Very few payments in some early rows | Kept, but marked |
 
-**B. Statistical tests**
+The clean totals match the raw data.
 
-| Hypothesis | Method | Result |
-|---|---|---|
-| H₀: growth rates are equal in North-Eastern vs large states | t-test / Mann-Whitney on 2025 YoY % | 8 NE states 24–43% vs a median of 18.7% for the rest, Mann-Whitney p ≈ 1e-5. **Reject H₀** |
-| H₀: no quarterly seasonality | ANOVA of quarter share (2021–2025) | Q4 ≈ 28.6% vs Q1 ≈ 21.6% of annual value, p ≈ 1e-5 (trend growth also contributes, so de-trend for a stricter test) |
-| H₀: ATV is unrelated to users per merchant | Spearman correlation across states (2025) | ρ = 0.26, p = 0.13. **No significant relationship** |
-| Trend | Log-linear regression of value on time → implied growth rate | Compare with CAGR |
+### Step 3. Analyse the data
 
----
+**Where:** [Analysis/phonepe_data_analysis.ipynb](Analysis/phonepe_data_analysis.ipynb) | **Details:** [Analysis/analyze_data.md](Analysis/analyze_data.md)
 
-## 6. Observations (from this data)
+The analysis looks at one column at a time, then two together, then three or more. Five hypothesis tests check the main results.
 
-1. **Explosive growth:** transaction value rose from **₹1.6 lakh crore (2018) to ₹155.4 lakh crore (2025)**, a **~92% CAGR**. Count grew from 1.1 bn to **128.5 bn** (~97% CAGR). H1 2026 alone is ₹88.9 lakh crore.
-2. **Smaller tickets, more everyday use:** ATV peaked at **₹1,827 (2020)** and fell to **₹1,209 (2025)**. UPI moved from occasional transfers to daily small purchases.
-3. **Merchant payments took over:** Retail's share of transactions rose from **49% (2018) to 62% (2025)** and 63% in 2026, while P2P fell from 47% to 32%. Utility peaked at 15% in 2021 (lockdown bill payments) and is now 6%.
-4. **Top states (2025 value):** Maharashtra 11.7%, Karnataka 11.6%, Telangana 10.9%, Andhra Pradesh 9.8%, Uttar Pradesh 8.7%. The southern states are over-represented relative to population.
-5. **District concentration:** **Bengaluru Urban alone did ₹7.9 lakh crore** in 2025, more than double the next district (Pune ₹3.6). The top 10 of 783 districts = **18%** of value.
-6. **Fastest growth is in the North-East:** 2025 YoY was Meghalaya +43%, Manipur +40%, Lakshadweep +35%, Assam +31%. The slowest were Rajasthan +13%, Tamil Nadu +16%, Puducherry +14%.
-7. **Scale:** about **712 M registered users** and **51 M merchants** (Q2 2026), roughly **14 users per merchant** nationally. Ladakh (88), Lakshadweep (47) and Meghalaya (45) are merchant-starved; Delhi and UP (11) are dense.
-8. **COVID effect:** value was flat between Q1 2020 (₹2.70 lakh crore) and Q2 2020 (₹2.65), then jumped **+48% in Q3 2020**. The pandemic accelerated digital adoption.
-9. **Seasonality:** Q4 carries ~28.6% of annual value vs Q1 ~21.6%. Festive season and growth momentum both contribute.
+### Step 4. Answer the questions with SQL
 
-## 7. Recommendations
+**Where:** [SQL/02_analysis_queries.sql](SQL/02_analysis_queries.sql) | **Results:** [SQL/sql_results.md](SQL/sql_results.md)
 
-1. **Merchant onboarding where users per merchant is high:** Ladakh, the North-East and the island UTs, where users outnumber merchants 45–88 to 1.
-2. **Ride the North-East growth** with regional-language marketing and offline-merchant QR drives. These are the fastest-growing markets.
-3. **Defend the south and the metros:** Bengaluru, Pune and Hyderabad are concentrated, high-value markets, so invest in merchant tools (credit, lending, analytics).
-4. **Monetise everyday payments:** falling ATV and a rising Retail share support small-ticket merchant products (soundbox, credit on UPI, BNPL).
-5. **Plan for Q4 peaks:** scale infrastructure and offers for festive quarters.
-6. **Fill the data gaps:** demographic and device data are no longer published, so partner with surveys or internal data for user-level insights.
+The same questions are answered with SQL. The answers are the same as in Python.
 
-## 8. Deliverables
+### Step 5. Open the dashboard
 
-`phonepe_analysis.ipynb`, optional `app.py` (Streamlit) and SQL scripts, choropleth screenshots and an insights README.
+**Where:** [Dashboard/dashboard.html](Dashboard/dashboard.html) | **Details:** [Dashboard/dashboard.md](Dashboard/dashboard.md)
+
+The dashboard fits on one screen and has four pages: Overview, Growth and districts, Users and merchants, and COVID-19 and seasons. Slicers change the measure, year, quarter, region and state. [Open it here](https://nabamit.github.io/PhonePe_Digital_Payments/Dashboard/dashboard.html). The notebook [phonepe_analysis.ipynb](Dashboard/phonepe_analysis.ipynb) checks the data and makes every chart.
+
+There is also a small [Streamlit app](App/app.py) that you can run on your computer.
+
+### Step 6. Read the report
+
+**Where:** [Report/phonepe_report.pdf](Report/phonepe_report.pdf)
+
+The PDF report explains the full project, from raw data to conclusion.
+
+## Results
+
+| Question | Answer |
+|---|---|
+| 1. How fast did payments grow? | From ₹1.6 to ₹155.4 lakh crore in seven years. The number of payments grew from 1.1 billion to 128.5 billion |
+| 2. How did the mix change? | Shops went from 49.3% to 61.9%. Person to person fell from 47.3% to 32.0%. Bills were highest in 2021 (14.9%) |
+| 3. Who leads, and who grows fastest? | Maharashtra (11.7%) and Karnataka (11.6%) lead. Meghalaya (42.8%) and Manipur (39.6%) grew fastest in 2025 |
+| 4. How does the average payment differ? | Manipur is highest (₹1,719) and Dadra and Nagar Haveli and Daman and Diu is lowest (₹808) |
+| 5. Where are shops missing? | Ladakh, Lakshadweep and Sikkim have the most users for each shop. Tamil Nadu needs the most new shops (510,000) to reach the India average |
+| 6. What about COVID-19 and seasons? | Value fell 1.9% in the first lockdown, then jumped 47.5%. No clear season was found after removing growth |
+
+### Growth
+
+![Value of payments by year](images/value_by_year.png)
+
+### Payment types
+
+![Share of shop, person to person and bill payments by year](images/payment_types.png)
+
+### Maps
+
+| Value in 2025 | Growth from 2024 to 2025 |
+|---|---|
+| ![Map of India: value by state](images/map_value.png) | ![Map of India: growth by state](images/map_growth.png) |
+| **Average payment in 2025** | **Users for each shop, 2026 Q2** |
+| ![Map of India: average payment by state](images/map_average_payment.png) | ![Map of India: users for each merchant](images/map_users_per_merchant.png) |
+
+The map also has a version [with a time slider](https://nabamit.github.io/PhonePe_Digital_Payments/Dashboard/outputs/05_map_over_time.html).
+
+## Conclusion
+
+- **People use PhonePe for smaller payments.** There are many more payments, and the average payment is smaller.
+- **The next growth is outside the big markets.** The North-East is small but grows fastest.
+- **Shops need two plans.** Small states like Ladakh need local programmes. Large states like Tamil Nadu, Karnataka and Gujarat need the most new shops.
+- **Plan for steady growth.** Quarter 4 is the largest quarter mostly because payments grow all the time.
+
+## Limits
+
+- The data shows only PhonePe, not all UPI payments in India.
+- Registered users are not the same as active users.
+- There is no rupee value for each payment type.
+- There is no population data, so payments per person are not compared.
+- 2026 has only two quarters.
+- The results show links, not causes.
+
+## Run it yourself
+
+1. Install the tools: `pip install pandas numpy matplotlib scipy statsmodels plotly kaleido notebook streamlit`
+2. Open and run `Clean_Data/phonepe_data_cleaning.ipynb`. It downloads the raw data by itself and saves the three clean files.
+3. Open and run `Analysis/phonepe_data_analysis.ipynb`.
+4. Run the SQL: `cd SQL`, then `python run_sql.py`
+5. Open and run `Dashboard/phonepe_analysis.ipynb`. It needs Google Chrome to save the PNG charts.
+6. Run the app from the main folder: `streamlit run App/app.py`
+
+## Data source and licence
+
+- **Payment data:** [PhonePe Pulse](https://github.com/PhonePe/pulse), licence [CDLA-Permissive-2.0](https://cdla.dev/permissive-2-0/). The data was cleaned and changed for this project.
+- **State borders:** [DataMeet India community](https://github.com/datameet/maps), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The shapes were made simpler. The maps are only for charts and are not official.
+
+This is a learning project. It is not made or approved by PhonePe.
+
+## Author
+
+**Nabamit Dutta** | [GitHub](https://github.com/Nabamit)
