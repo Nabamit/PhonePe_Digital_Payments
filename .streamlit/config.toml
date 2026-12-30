@@ -1,0 +1,4 @@
+# Main colour of the Streamlit app
+[theme]
+base = "light"
+primaryColor = "#6a4ce2"
