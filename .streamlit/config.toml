@@ -1,4 +1,8 @@
-# Main colour of the Streamlit app
+# Look of the Streamlit dashboard
 [theme]
 base = "light"
-primaryColor = "#6a4ce2"
+primaryColor = "#4b2aad"
+backgroundColor = "#fbfaff"
+secondaryBackgroundColor = "#f3eefe"
+textColor = "#241a45"
+font = "Poppins:https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"

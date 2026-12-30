@@ -1,0 +1,109 @@
+/* PhonePe look for the Streamlit dashboard. Author: Nabamit Dutta */
+
+/* Hide the empty Streamlit header and use the full width */
+[data-testid="stHeader"] { display: none; }
+[data-testid="stMainBlockContainer"] { padding: 12px 22px 8px; max-width: 1900px; }
+.stApp { background: linear-gradient(180deg, #fbfaff 0%, #f5f1fe 100%); }
+[data-testid="stVerticalBlock"] { gap: 10px; }
+[data-testid="stHorizontalBlock"] { gap: 12px; }
+
+/* White cards */
+[class*="st-key-card_"] {
+    background: white;
+    border-radius: 14px;
+    padding: 10px 14px 6px;
+    box-shadow: 0 2px 10px rgba(75, 42, 173, 0.09);
+    overflow: hidden;
+    gap: 2px !important;
+    flex: 0 0 auto !important;
+}
+
+/* A chart uses all the space that is left in its card */
+[class*="st-key-card_"] > .stElementContainer:has(.stPlotlyChart) { flex: 1 1 0 !important; min-height: 0; }
+[class*="st-key-card_"] .stFullScreenFrame,
+[class*="st-key-card_"] .stPlotlyChart { height: 100% !important; }
+
+/* The charts grow with the height of the screen */
+[class*="st-key-card_top_"] { height: max(240px, calc(50vh - 122px)) !important; }
+[class*="st-key-card_low_"] { height: max(240px, calc(50vh - 122px)) !important; }
+[class*="st-key-card_half_"] { height: max(240px, calc(50vh - 122px)) !important; }
+[class*="st-key-card_full_"] { height: max(490px, calc(100vh - 234px)) !important; }
+
+/* Title of a chart */
+.card-title { font-size: 13.5px; font-weight: 600; color: #241a45; line-height: 1.3; }
+.card-title span { font-weight: 400; color: #6d6782; font-size: 11px; }
+
+/* Page buttons */
+.st-key-page [role="radiogroup"], .st-key-page .stButtonGroup > div { gap: 5px; flex-wrap: nowrap; }
+.st-key-page button { border-radius: 9px !important; border: 0; background: #e6dcfb; padding: 4px 9px; min-height: 32px; }
+.st-key-page button p { font-size: 12px; font-weight: 500; color: #35208f; white-space: nowrap; }
+.st-key-page button[aria-checked="true"], .st-key-page button[kind$="Active"] { background: #4b2aad !important; }
+.st-key-page button[aria-checked="true"] p, .st-key-page button[kind$="Active"] p { color: white; }
+
+/* Slicers */
+.st-key-slicers {
+    background: white; border-radius: 14px; padding: 5px 12px 8px;
+    box-shadow: 0 2px 10px rgba(75, 42, 173, 0.09);
+}
+.st-key-slicers label p { font-size: 11px; color: #6d6782; }
+.st-key-slicers [data-testid="stWidgetLabel"] { min-height: 0; margin-bottom: 1px; }
+.st-key-slicers [data-testid="stHorizontalBlock"] { gap: 7px; }
+.st-key-slicers [data-baseweb="select"] > div { min-height: 32px; height: 32px; font-size: 12px; padding-left: 0; }
+.st-key-slicers [data-testid="stSelectbox"] input, .st-key-slicers [data-testid="stSelectbox"] div { font-size: 12px; }
+.st-key-clear button { background: #cbb6f7; color: #35208f; border: 0; font-weight: 600; width: 100%; padding: 4px; }
+.st-key-clear button:hover { background: #4b2aad; color: white; }
+.st-key-clear button p { font-size: 12px; white-space: nowrap; }
+
+/* Headline and picture */
+.logo { height: 38px; margin-top: 8px; }
+.headline { font-size: 25px; font-weight: 700; line-height: 1.25; color: #15102b; }
+.headline b { color: #4b2aad; border-bottom: 3px solid #bfa8f2; }
+.tagline { font-size: 12px; color: #4f4967; margin-top: 7px; }
+.picture {
+    width: 100%; height: max(240px, calc(50vh - 122px)); object-fit: cover; object-position: 50% 100%;
+    border-radius: 0 0 14px 14px;
+    -webkit-mask-image: linear-gradient(#000 88%, transparent);
+    mask-image: linear-gradient(#000 88%, transparent);
+}
+
+/* Number cards */
+.number-card {
+    display: flex; gap: 8px; align-items: center; background: white; border-radius: 14px;
+    padding: 9px 10px; height: 92px; box-sizing: border-box;
+    box-shadow: 0 2px 10px rgba(75, 42, 173, 0.09);
+}
+.number-icon {
+    flex: 0 0 40px; height: 40px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; background: #e2d6fb; color: #4b2aad; font-size: 21px; font-weight: 700;
+}
+.number-card.dark .number-icon { background: #4b2aad; color: white; }
+.number-label { font-size: 11px; font-weight: 500; color: #241a45; white-space: nowrap; }
+.number-value { font-size: clamp(15px, 1.22vw, 24px); font-weight: 700; color: #15102b; line-height: 1.3; white-space: nowrap; }
+.number-note { font-size: 10.5px; color: #6d6782; white-space: nowrap; }
+.up { color: #1c8a4b; font-weight: 600; }
+.down { color: #c0392b; font-weight: 600; }
+
+/* Dark insights card */
+.st-key-insights {
+    background-color: #2f1a78;
+    background-image: linear-gradient(135deg, #4d2bab 0%, #2b1569 100%);
+    border-radius: 14px; overflow: hidden;
+}
+.insights { position: relative; height: max(240px, calc(50vh - 122px)); padding: 13px 16px; box-sizing: border-box; color: white; }
+.insights h4 { margin: 0 0 7px; padding: 0; font-size: 15px; font-weight: 600; color: white; }
+.insights p { font-size: 12px; line-height: 1.42; margin: 0 0 7px; width: 62%; }
+.insights img {
+    position: absolute; right: 0; bottom: 0; height: 88%;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%), linear-gradient(transparent, #000 30%);
+    mask-image: linear-gradient(90deg, transparent, #000 35%), linear-gradient(transparent, #000 30%);
+    mask-composite: intersect; -webkit-mask-composite: source-in;
+}
+
+.footer { font-size: 10.5px; color: #6d6782; }
+.footer a { color: #4b2aad; }
+
+/* Phones and small screens */
+@media (max-width: 1000px) {
+    .number-card { height: 84px; }
+    .picture { height: 260px; }
+}
