@@ -2,9 +2,11 @@
 
 This project studies digital payments in India from 2018 to 2026, with free data from the payment app PhonePe. It starts with raw data, cleans it, analyses it with Python and SQL, and answers six simple questions with maps, charts and an interactive dashboard.
 
-**Tools:** Python, pandas, NumPy, matplotlib, Plotly, SciPy, SQL (SQLite), Streamlit, HTML and JavaScript, Kaggle Notebooks
+**Tools:** Python, pandas, NumPy, matplotlib, Plotly, SciPy, SQL (SQLite), Streamlit, Kaggle Notebooks
 
-**Live dashboard:** [Open the interactive dashboard](https://nabamit.github.io/PhonePe_Digital_Payments/Dashboard/dashboard.html)
+**Live dashboard:** [nabamit-phonepe-dashboard.streamlit.app](https://nabamit-phonepe-dashboard.streamlit.app)
+
+If the page is asleep, click the button to wake it up. It opens after about a minute.
 
 ## Main results
 
@@ -16,7 +18,7 @@ This project studies digital payments in India from 2018 to 2026, with free data
 - **The North-East grows fastest.** The middle state there grew **29.2%** in 2025, against 18.7% in the rest of India.
 - **Shops are missing in some places.** Ladakh has **94 users for each shop**. India has 14.
 
-![Dashboard with number cards, a map of India and charts](images/dashboard.png)
+[![Streamlit dashboard with number cards, charts and insights](images/dashboard.png)](https://nabamit-phonepe-dashboard.streamlit.app)
 
 ## Questions
 
@@ -51,18 +53,18 @@ PhonePe_Digital_Payments/
 ├── Dashboard/
 │   ├── dashboard.md                         What is in this folder and how to open it
 │   ├── phonepe_analysis.ipynb               Full story: explanations, data checks and charts
-│   ├── dashboard.html                       Interactive dashboard with slicers
-│   ├── dashboard.js                         Code of the dashboard
-│   ├── dashboard_data.js                    Numbers used by the dashboard
+│   ├── app.py                               Streamlit dashboard: pages, slicers and cards
+│   ├── data_tools.py                        Reads the clean data and calculates the numbers
+│   ├── charts.py                            Draws the charts of the dashboard
+│   ├── style.css                            Colours and cards of the dashboard
+│   ├── requirements.txt                     Tools needed for the dashboard
+│   ├── images/                              Pictures used in the dashboard
 │   ├── india_states.geojson                 State shapes for the maps
 │   └── outputs/                             Every chart as PNG and HTML
-├── App/
-│   ├── app.py                               Small Streamlit app
-│   └── requirements.txt                     Tools needed for the app
 ├── Report/
 │   └── phonepe_report.pdf                   Full report
 ├── images/                                  Charts used on this page
-├── .streamlit/config.toml                  Colour of the Streamlit app
+├── .streamlit/config.toml                  Colours and font of the dashboard
 └── LICENSE                                  Licence of the code
 ```
 
@@ -103,11 +105,9 @@ The same questions are answered with SQL. The answers are the same as in Python.
 
 ### Step 5. Open the dashboard
 
-**Where:** [Dashboard/dashboard.html](Dashboard/dashboard.html) | **Details:** [Dashboard/dashboard.md](Dashboard/dashboard.md)
+**Where:** [Live dashboard](https://nabamit-phonepe-dashboard.streamlit.app) | **Code:** [Dashboard/app.py](Dashboard/app.py) | **Details:** [Dashboard/dashboard.md](Dashboard/dashboard.md)
 
-The dashboard fits on one screen and has four pages: Overview, Growth and districts, Users and merchants, and COVID-19 and seasons. Slicers change the measure, year, quarter, region and state. [Open it here](https://nabamit.github.io/PhonePe_Digital_Payments/Dashboard/dashboard.html). The notebook [phonepe_analysis.ipynb](Dashboard/phonepe_analysis.ipynb) checks the data and makes every chart.
-
-There is also a small [Streamlit app](App/app.py) that you can run on your computer.
+The dashboard is made with Streamlit, in PhonePe colours. It has five pages: Overview, States, Districts, Users and shops, and COVID and seasons. Slicers change the measure, year, quarter, region and state. Click a state on a chart to filter the page. The notebook [phonepe_analysis.ipynb](Dashboard/phonepe_analysis.ipynb) checks the data and makes every chart.
 
 ### Step 6. Read the report
 
@@ -167,7 +167,7 @@ The map also has a version [with a time slider](https://nabamit.github.io/PhoneP
 3. Open and run `Analysis/phonepe_data_analysis.ipynb`.
 4. Run the SQL: `cd SQL`, then `python run_sql.py`
 5. Open and run `Dashboard/phonepe_analysis.ipynb`. It needs Google Chrome to save the PNG charts.
-6. Run the app from the main folder: `streamlit run App/app.py`
+6. Run the dashboard from the main folder: `streamlit run Dashboard/app.py`
 
 ## Data source and licence
 

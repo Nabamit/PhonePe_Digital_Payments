@@ -1,50 +1,64 @@
 # Dashboard
 
-This folder tells the full story in one notebook and one interactive dashboard with slicers.
+This folder tells the full story in one notebook and one interactive Streamlit dashboard.
+
+**[Open the live dashboard](https://nabamit-phonepe-dashboard.streamlit.app)**
+
+If the page is asleep, click the button to wake it up. It opens after about a minute.
+
+[![The Overview page of the dashboard](../images/dashboard.png)](https://nabamit-phonepe-dashboard.streamlit.app)
 
 | File | What it is |
 |---|---|
+| [app.py](app.py) | The dashboard: pages, slicers and cards |
+| [data_tools.py](data_tools.py) | Reads the clean data and calculates the numbers |
+| [charts.py](charts.py) | Draws the charts |
+| [style.css](style.css) | The colours and the cards |
+| [requirements.txt](requirements.txt) | The tools the dashboard needs |
+| [images](images) | The logo and the pictures |
 | [phonepe_analysis.ipynb](phonepe_analysis.ipynb) | Notebook with explanations, data checks and charts |
-| [dashboard.html](dashboard.html) | Interactive dashboard that fits on one screen |
-| [dashboard.js](dashboard.js) | The code that draws the charts and runs the slicers |
-| [dashboard_data.js](dashboard_data.js) | The numbers behind the dashboard, made by the notebook from the clean data |
 | [india_states.geojson](india_states.geojson) | The state shapes for the maps |
 | [outputs](outputs) | Every chart as a picture (PNG) and as an interactive page (HTML) |
 
-## How to open the dashboard
+## How to run it on your computer
 
-**[Open the live dashboard](https://nabamit.github.io/PhonePe_Digital_Payments/Dashboard/dashboard.html)**
+Run these two lines in the main project folder:
 
-You can also download `dashboard.html`, `dashboard.js` and `dashboard_data.js` into the same folder, and open `dashboard.html` in your browser. You need an internet connection, because the chart library loads from the web.
+```
+pip install -r Dashboard/requirements.txt
+streamlit run Dashboard/app.py
+```
 
 ### Pages
 
 | Page | What it shows |
 |---|---|
-| Overview | Map, value by quarter, top 10 states, payment types and regions |
-| Growth and districts | Growth of every state, the 40 largest districts and the top 10 districts |
-| Users and merchants | Map of users for each merchant, merchants needed, and users and merchants over time |
-| COVID-19 and seasons | Growth by quarter, share of each quarter, seasonal index and average payment |
+| Overview | Payments over time, payment types, top 5 states, top 5 districts and short insights |
+| States | Map of India, growth of every state, regions and top 10 states |
+| Districts | Up to 40 of the largest districts, the top 10 and their share |
+| Users and shops | Map of users for each shop, shops needed, and users and shops over time |
+| COVID and seasons | Growth by quarter, share of each quarter, seasonal index and average payment |
 
-The six number cards at the top follow the slicers on every page.
+The five number cards follow the slicers on every page.
 
 ### Slicers
 
 | Slicer | What it does |
 |---|---|
-| Measure | Value, transactions, average payment or users. It works on the first two pages |
-| Year | All years or one year |
+| Year | All years or one year. The dashboard opens with 2025, the newest full year |
 | Quarter | All quarters or one quarter. 2026 has only Quarters 1 and 2 |
 | Region | Shows one of six regions |
-| State | Compares up to four states |
+| State | Shows one state |
+| Measure | Value, transactions, average payment or users. It changes the Overview, States and Districts pages |
 
-**Click to filter:** click a state on the map, a bar, a district or a year. The other charts change too. Click it again to remove the filter. **Clear all filters** goes back to the start.
+**Click to filter:** click a state on a map or on a bar with the text "Click a bar". The page then shows that state. Click it again to see all states. **Clear** goes back to the start.
 
 Move the mouse over a chart to see the exact numbers.
 
 ### Good to know
 
-- Users and merchants are running totals. The cards show the newest quarter that you chose, and do not add quarters.
+- The time charts always show all years. The points mark the year that you chose.
+- Users and shops are running totals. The cards show the newest quarter that you chose, and do not add quarters.
 - Growth in 2026 compares the first half of 2026 with the first half of 2025.
 - The average payment of a district is shown only when it has at least 1,000 transactions.
 
@@ -79,14 +93,13 @@ The notebook uses `assert` lines. If a rule is broken, the notebook stops.
 4. Districts and payment types add up to the state total in all 1,224 state-quarters.
 5. All 36 state names match the map.
 6. SQL and Python give the same answers.
-7. The dashboard data has the same totals as the clean data.
 
 ## Dashboard tests
 
 The dashboard was tested in Google Chrome:
 
-- Totals for 350 choices of year, quarter and region are the same as in pandas.
-- All pages, slicers and clicks work, without errors.
+- The number cards are the same as in pandas for 333 choices of page, year, quarter, region, state and measure.
+- The pages, slicers and clicks work, without errors.
 - The screen sizes 1366 × 768 (laptop), 1920 × 1080 (large screen) and 390 × 844 (phone) were checked. On a laptop and a large screen, each page fits without scrolling. On a phone, the charts are in one column.
 
 Not tested: the dashboard with a screen reader, or in Safari and Firefox.
